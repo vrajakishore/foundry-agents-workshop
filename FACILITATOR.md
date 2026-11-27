@@ -1,6 +1,6 @@
 # Facilitator guide: full-day build lab
 
-This guide is for the person who runs the full-day workshop (09:00–17:00). It maps the agenda to the labs in this repository. It also gives the checklist for the dry run and the fallbacks.
+This guide is for the person who runs the full-day workshop (09:00–17:00, or 09:00–18:00 for the finance track). It maps the agenda to the labs in this repository. It also gives the checklist for the dry run and the fallbacks.
 
 ## Choose the scenario track
 
@@ -11,19 +11,24 @@ This guide is for the person who runs the full-day workshop (09:00–17:00). It 
 
 Both tracks use the same prerequisites, project, model and `.env` file. Only the Lab 2 container is different (section 4b of the prerequisites). The tables below use the factory paths. For the finance track, replace `factory/` with `finance/` and use the finance agenda.
 
-### Finance track agenda
+### Finance track agenda (09:00–18:00)
 
 | Time | Session | Lab content |
 | --- | --- | --- |
 | 09:00 | Welcome and environment check | [Challenge 0](finance/challenge-0-setup/README.md) |
 | 09:30 | Platform tour and model choice | Slides |
 | 10:15 | Lab 1 · First agents in code | [Challenge 1](finance/challenge-1-build/README.md) |
+| 11:00 | Break | |
 | 11:15 | Lab 2 · Policy knowledge with Foundry IQ | [Challenge 1b](finance/challenge-1b-knowledge/README.md) |
+| 12:15 | Lunch | |
 | 13:00 | Lab 3 · Tools, MCP and approvals | [Challenge 1c](finance/challenge-1c-tools/README.md) |
 | 14:00 | Lab 4 · Trace, evaluate, check fairness, red-team | [Challenge 2](finance/challenge-2-monitor/README.md) and [Challenge 3](finance/challenge-3-evaluate/README.md) |
+| 14:45 | Break | |
 | 15:00 | Lab 5 · Multi-agent orchestration with approval | [Challenge 4](finance/challenge-4-deploy/README.md), Part 1 |
-| 15:45 | Security, production readiness and cost | [Challenge 5](finance/challenge-5-cost/README.md), and Challenge 4, Part 2 as a demo |
-| 16:15 | Use-case mapping and next steps | Discussion |
+| 15:45 | Cost lab: tokens, model choice and monthly cost | [Challenge 5](finance/challenge-5-cost/README.md). Compare with your dry-run numbers |
+| 16:30 | Break | |
+| 16:45 | Security and production readiness | Slides, and Challenge 4, Part 2 as a demo |
+| 17:15 | Use-case mapping, next steps and Q&A | Discussion |
 
 If there is a second day, participants deploy the hosted agent themselves (Challenge 4, Part 2) and adapt a lab to their own use case.
 

@@ -31,7 +31,7 @@ Both tracks teach the same Foundry skills with the same setup, project and `.env
 | Format | Length | Labs |
 | --- | --- | --- |
 | Half day | 3 hours | Challenges 0, 1, 2, 3 (portal evaluation only) and 4 |
-| Full-day build lab | 09:00–17:00 | All challenges, including 1b, 1c and the full Challenge 3 |
+| Full-day build lab | 09:00–17:00 (finance track: 09:00–18:00) | All challenges, including 1b, 1c and the full Challenge 3 |
 
 Facilitators: see [FACILITATOR.md](FACILITATOR.md) for the full-day agenda, the dry-run checklist and the fallbacks.
 

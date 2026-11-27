@@ -54,19 +54,24 @@ Build an AI agent system that:
 | 4 | [Orchestrate and deploy](./challenge-4-deploy/README.md) | Chain both agents with Agent Framework, approve each case and deploy as a hosted agent | 45 min + 30 min |
 | 5 | [Cost](./challenge-5-cost/README.md) | Measure the tokens per account check, compare models and project the monthly cost | 30 min |
 
-### Full-day agenda (09:00–17:00)
+### Full-day agenda (09:00–18:00)
 
 | Time | Session | Challenge |
 | --- | --- | --- |
 | 09:00–09:30 | Welcome, objectives and environment check | 0 |
 | 09:30–10:15 | Microsoft Foundry platform and model overview | Slides |
 | 10:15–11:00 | Build the first agent | 1 |
+| 11:00–11:15 | Break | |
 | 11:15–12:15 | Ground with enterprise knowledge (Foundry IQ) | 1b |
+| 12:15–13:00 | Lunch | |
 | 13:00–14:00 | Add tools and actions | 1c |
 | 14:00–14:45 | Evaluation, safety and tracing | 2 and 3 |
+| 14:45–15:00 | Break | |
 | 15:00–15:45 | Agent orchestration | 4, Part 1 |
-| 15:45–16:15 | Security, production readiness and cost | 5, and the deploy demo (4, Part 2) |
-| 16:15–17:00 | Use-case mapping and next steps | Discussion |
+| 15:45–16:30 | Cost: tokens, model choice and monthly projection | 5 |
+| 16:30–16:45 | Break | |
+| 16:45–17:15 | Security and production readiness | The deploy demo (4, Part 2) |
+| 17:15–18:00 | Use-case mapping, next steps and Q&A | Discussion |
 
 On a second day, participants deploy the hosted agent themselves (Challenge 4, Part 2) and adapt the labs to their own use case.
 

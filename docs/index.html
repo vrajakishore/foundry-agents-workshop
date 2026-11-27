@@ -416,8 +416,10 @@ html.print-pdf .reveal .slides .pdf-page section.title-slide, html.print-pdf .re
       <tr><td>14:00</td><td>Lab 4 · Trace and evaluate <span class="badge amber">Lab</span></td><td>Traces, correctness, a fairness check and a red-team scan</td></tr>
       <tr class="brk"><td>14:45</td><td>Break</td><td></td></tr>
       <tr><td>15:00</td><td>Lab 5 · Multi-agent orchestration <span class="badge amber">Lab</span></td><td>A manager approves each collections case; deploy as a hosted agent</td></tr>
-      <tr><td>15:45</td><td>Security, production and cost</td><td>Responsible AI in lending; what the solution costs each month</td></tr>
-      <tr><td>16:15</td><td>Use cases and next steps</td><td>Shape your first pilot. Name one owner</td></tr>
+      <tr><td>15:45</td><td>Cost lab <span class="badge amber">Lab</span></td><td>Tokens per account check, model comparison, monthly cost</td></tr>
+      <tr class="brk"><td>16:30</td><td>Break</td><td></td></tr>
+      <tr><td>16:45</td><td>Security and production</td><td>Responsible AI in lending; deploy the hosted agent (demo)</td></tr>
+      <tr><td>17:15</td><td>Use cases, next steps, Q&amp;A</td><td>Shape your first pilot. Name one owner</td></tr>
     </tbody>
   </table>
   <aside class="notes">The full-day agenda for the finance track. Labs 1 to 5 are hands-on in your own project. The cost session uses Challenge 5. If there is a second day, participants deploy the hosted agent themselves and adapt a lab to their own use case.</aside>
@@ -873,7 +875,7 @@ quality alerts   1</pre><p>Agent monitoring dashboard: live quality, latency and
       <ol><li>Verify project, model and <code>.env</code></li><li>Run <code>agents.py</code>: early-warning and advisor agents with <code>check_account_signals</code></li><li>Build a Foundry IQ knowledge base from the policies</li><li>Get advice that cites the policy section</li></ol></div>
     <div class="blk b"><div class="hd"><span class="L">B</span><div><h4>Tools, trace, evaluate</h4><p>Labs 3–4 · 13:00–14:45</p></div></div>
       <ol><li>Code Interpreter: when did the risk start?</li><li>Approve an MCP tool call before it runs</li><li>Open a trace: tool calls, tokens, latency</li><li>Score correctness and a fairness pair; run a red-team scan</li></ol></div>
-    <div class="blk c"><div class="hd"><span class="L">C</span><div><h4>Orchestrate, deploy, cost</h4><p>Lab 5 + cost · 15:00–16:15</p></div></div>
+    <div class="blk c"><div class="hd"><span class="L">C</span><div><h4>Orchestrate, deploy, cost</h4><p>Lab 5 + cost · 15:00–16:30</p></div></div>
       <ol><li>Run the orchestration and approve a collections case: <code>run_local.py</code></li><li>Deploy it as a hosted agent: <code>azd deploy</code></li><li>Compare models: <code>cost_compare.py</code></li><li>Project the monthly cost</li></ol></div>
   </div>
   <div class="callout amber">Quota error? Switch to <code>gpt-5.4-mini</code>. Blocked? Pair with a neighbour or use Codespaces.</div>
