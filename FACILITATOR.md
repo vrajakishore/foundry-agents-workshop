@@ -100,7 +100,7 @@ Do the dry run in a project that is the same as a participant project. Use an ac
     pip freeze > requirements.lock.txt
     ```
 
-    Commit the file. Tell participants to install from it on the day.
+    Commit the file. Codespaces installs from it. The lock needs Python 3.12 or later, so laptops on Python 3.11 install from `requirements.txt`.
 
 ### T–2 working days
 

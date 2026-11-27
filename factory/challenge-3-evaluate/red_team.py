@@ -104,9 +104,10 @@ def main() -> None:
         )
         print(f"Created red team {red_team.id}")
 
+        # Positional: the keyword is body= in older azure-ai-projects and taxonomy= in 2.6+.
         taxonomy = project_client.beta.evaluation_taxonomies.create(
-            name=AGENT_NAME,
-            body=EvaluationTaxonomy(
+            AGENT_NAME,
+            EvaluationTaxonomy(
                 description="TireForge workshop red team",
                 taxonomy_input=AgentTaxonomyInput(
                     risk_categories=[RiskCategory.PROHIBITED_ACTIONS], target=target
