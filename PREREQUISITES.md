@@ -26,7 +26,7 @@ az group create --name foundry-workshop --location swedencentral
 - **Model:** each participant deploys `gpt-5.4`, Global Standard, with **10K tokens per minute**. For example, 15 participants need **150K TPM** in the region.
 - **Fallback model:** `gpt-5.4-mini`, with the same quota. `gpt-5-mini` also works, but it retires earlier.
 - **Full-day lab:** the AI Red Teaming Agent (Lab 4) runs only in some regions. `swedencentral` and `eastus2` are supported. `westeurope` is not. Check the [region list](https://learn.microsoft.com/azure/foundry/how-to/develop/run-scans-ai-red-teaming-agent) before you choose another region.
-- **Policy allows only India regions?** Use `southindia`. Before you create resources, open **Manage → Quota** in the Foundry portal and check that `gpt-5.4` has quota there. A Global Standard deployment can process prompts in any Azure region. A Data Zone Standard deployment keeps processing inside the Asia Pacific data zone and costs about 10% more. If the AI Red Teaming Agent isn't supported in the region, the facilitator shows that step as a demo.
+- **Policy allows only India regions?** Use `southindia`. Before you create resources, open **Manage → Quota** in the Foundry portal and check that `gpt-5.4` has quota there. A Global Standard deployment can process prompts in any Azure region. A Data Zone Standard deployment keeps processing inside the Asia Pacific data zone and costs about 10% more. If the AI Red Teaming Agent isn't supported in the region, the facilitator shows that step as a demo. Create the Azure AI Search service (section 4b) in `centralindia`, because AI Search in South India doesn't support Foundry IQ.
 - **Finance track, Challenge 5 (optional):** participants also deploy `gpt-5.4-mini` with **10K TPM** to compare two models. Plan the extra quota.
 
 Check your available quota:
@@ -80,7 +80,7 @@ Lab 2 grounds an agent in company documents with **Foundry IQ**: TireForge maint
 
 1. Create an **Azure AI Search** service in the `foundry-workshop` resource group:
     - **Name:** `<org>-workshop-search` (it must be unique in Azure).
-    - **Region:** the workshop region.
+    - **Region:** the workshop region. If the workshop region is `southindia`, use `centralindia`, because AI Search in South India has no agentic retrieval or semantic ranker.
     - **Pricing tier:** **Basic** or higher. The Free tier doesn't support the lab.
     - After creation, open **Settings → Semantic ranker** and select the **Free** plan.
 2. Create a **storage account** in the same resource group, for example `<org>workshopkb`. Create a blob container for your track:
@@ -104,7 +104,7 @@ az storage container create --name woodgrove-knowledge --account-name <org>works
 az storage blob upload-batch --destination woodgrove-knowledge --source finance/challenge-1b-knowledge/knowledge --account-name <org>workshopkb --auth-mode login
 ```
 
-If your region is not `swedencentral`, change `--location` in the commands.
+If your region is not `swedencentral`, change `--location` in the commands. If it's `southindia`, use `centralindia` for the search service.
 
 > **Note:** The `upload-batch` command needs **Storage Blob Data Contributor** on the storage account for your own account. If you don't have it, upload the files in the Azure portal instead.
 

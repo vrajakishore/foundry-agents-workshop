@@ -124,7 +124,7 @@ Do the dry run in a project that is the same as a participant project. Use an ac
 | `azd ai agent init` fails | Run `azd ai agent doctor`. If it still fails, show Part 2 of Challenge 4 as a demo |
 | Model quota is short | Deploy `gpt-5.4-mini` and set `MODEL_DEPLOYMENT_NAME` in `factory/.env` |
 | `gpt-5.4-mini` isn't deployed for Challenge 5 | Run `python cost_compare.py --models gpt-5.4`, then show your dry-run table for the comparison |
-| The customer's policy allows only India regions | Use `southindia` and check the quota first. Show the red team scan as a demo if the region isn't supported |
+| The customer's policy allows only India regions | Use `southindia` and check the quota first. Create AI Search in `centralindia`, because South India doesn't support Foundry IQ. Show the red team scan as a demo if the region isn't supported |
 
 ## What changed in this version
 
