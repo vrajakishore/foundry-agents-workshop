@@ -21,14 +21,14 @@ early-warning-agent      -->  collections-advisor-agent  -->  create_collections
  (check_account_signals)        (situation, action, urgency)     (a collections manager approves or rejects)
 ```
 
-| File | What it does |
-|------|--------------|
-| `collections_orchestration.py` | The two agents, their tools and the sequential orchestration |
-| `run_local.py` | Runs the orchestration in your terminal |
-| `main.py` | Entry point that Foundry runs when the orchestration is a hosted agent |
-| `chat_hosted.py` | Chats with your hosted agent from the terminal |
-| `requirements.txt` | Packages that Foundry installs for the hosted agent |
-| `loan_accounts.json` | The same five accounts as Challenge 1 |
+| File                             | What it does                                                           |
+| -------------------------------- | ---------------------------------------------------------------------- |
+| `collections_orchestration.py` | The two agents, their tools and the sequential orchestration           |
+| `run_local.py`                 | Runs the orchestration in your terminal                                |
+| `main.py`                      | Entry point that Foundry runs when the orchestration is a hosted agent |
+| `chat_hosted.py`               | Chats with your hosted agent from the terminal                         |
+| `requirements.txt`             | Packages that Foundry installs for the hosted agent                    |
+| `loan_accounts.json`           | The same five accounts as Challenge 1                                  |
 
 All files are in the [collections-ews-agent](./collections-ews-agent/) folder.
 
@@ -101,15 +101,15 @@ From the `collections-ews-agent` folder:
 azd ai agent init --src . --agent-name collections-ews-<yourname>
 ```
 
-| Prompt | Answer |
-|--------|--------|
+| Prompt          | Answer                                                                                                     |
+| --------------- | ---------------------------------------------------------------------------------------------------------- |
 | Foundry project | Use an existing project. Pick your subscription and **your own** project (`<your-alias>-workshop`) |
-| Model | Use an existing model deployment. Pick `gpt-5.4` |
-| Protocol | `responses` |
-| How to deploy | Source Code (ZIP upload) |
-| Runtime | Python 3.13 |
-| Entry point | `main.py` |
-| Build | Remote build |
+| Model           | Use an existing model deployment. Pick `gpt-5.4`                                                         |
+| Protocol        | `responses`                                                                                              |
+| How to deploy   | Source Code (ZIP upload)                                                                                   |
+| Runtime         | Python 3.13                                                                                                |
+| Entry point     | `main.py`                                                                                                |
+| Build           | Remote build                                                                                               |
 
 Newer azd versions can ask fewer questions or ask them in a different order. Give the same answers.
 
@@ -130,6 +130,9 @@ python chat_hosted.py collections-ews-<yourname>
 Approve the case as before. This time `create_collections_case` runs inside Foundry, not on your machine.
 
 In the [Foundry portal](https://ai.azure.com), select **Build → Agents** to see your hosted agent and its traces. To stream its logs, run `azd ai agent monitor --follow`. If a step fails, run `azd ai agent doctor`.
+
+> [!NOTE]
+> **No Application Insights, or no access to it?** This challenge doesn't need it. The code reads no connection string, and `azd ai agent init` and `azd deploy` work without it. You don't need `APPLICATIONINSIGHTS_CONNECTION_STRING` in `.env`. Without Application Insights, the portal may show fewer or no traces for the hosted agent. Use `azd ai agent monitor --follow` for the logs, and check the approval request and case ID in the chat output. If `azd` asks for an Application Insights resource, choose to skip it or create none.
 
 ### Step 8: Publish (facilitator demo)
 
