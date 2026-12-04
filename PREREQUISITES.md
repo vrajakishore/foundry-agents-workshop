@@ -108,9 +108,40 @@ If your region is not `swedencentral`, change `--location` in the commands. If i
 
 > **Note:** The `upload-batch` command needs **Storage Blob Data Contributor** on the storage account for your own account. If you don't have it, upload the files in the Azure portal instead.
 
-The lab connects to the search service with an **API key**. Participants have Contributor on the resource group, so the portal can read the key for them. You don't need to assign search data roles for the lab.
+The lab connects to the search service in one of two ways. Choose one before the workshop:
 
-> **Keyless option:** For production, use Microsoft Entra ID instead of keys. Then assign **Search Index Data Reader** on the search service to each project's managed identity, after the participants create their projects. See [Connect a Foundry IQ knowledge base to Foundry Agent Service](https://learn.microsoft.com/azure/foundry/agents/how-to/foundry-iq-connect).
+**Option 1: Let the portal assign the roles (simplest).** When a participant connects the search service in **Build → Knowledge**, the portal shows **Setting up secure access**. It gives the project's managed identity two roles on the search service: **Search Service Contributor** (to set up the knowledge base) and **Search Index Data Contributor** (to build and search it). Giving roles needs `Microsoft.Authorization/roleAssignments/write`, and **Contributor** on the resource group doesn't include it. So before the workshop, give every participant **Role Based Access Control Administrator** (or **User Access Administrator**) on the search service only:
+
+```powershell
+$search = az search service show --name <org>-workshop-search --resource-group foundry-workshop --query id -o tsv
+az role assignment create --assignee <participant-upn> --role "Role Based Access Control Administrator" --scope $search
+```
+
+**Option 2: Assign the roles yourself.** After participants create their projects, give each project's managed identity both roles on the search service:
+
+```powershell
+$search = az search service show --name <org>-workshop-search --resource-group foundry-workshop --query id -o tsv
+$principal = az resource show --ids <project-resource-id> --query identity.principalId -o tsv
+az role assignment create --assignee-object-id $principal --assignee-principal-type ServicePrincipal --role "Search Service Contributor" --scope $search
+az role assignment create --assignee-object-id $principal --assignee-principal-type ServicePrincipal --role "Search Index Data Contributor" --scope $search
+```
+
+Find `<project-resource-id>` in the Azure portal under the project's **Properties**. Participants then select **Connect** in the portal and the spinner turns green at once.
+
+**Model access for the knowledge base.** The knowledge base calls **gpt-5.4** for query planning. Turn on the search service's system-assigned identity and give it **Cognitive Services User** on the Foundry resource:
+
+```powershell
+az search service update --name <org>-workshop-search --resource-group foundry-workshop --identity-type SystemAssigned
+$identity = az search service show --name <org>-workshop-search --resource-group foundry-workshop --query identity.principalId -o tsv
+$foundry = az cognitiveservices account show --name <foundry-resource-name> --resource-group foundry-workshop --query id -o tsv
+az role assignment create --assignee-object-id $identity --assignee-principal-type ServicePrincipal --role "Cognitive Services User" --scope $foundry
+```
+
+The search service reads the blob container with the participant's connection or its own identity. If indexing can't read the files, also give the search service identity **Storage Blob Data Reader** on the storage account.
+
+> **Check before the day:** Sign in as a test participant, open **Build → Knowledge**, connect the search service and create a knowledge source and knowledge base. Fix any role error now. Then Path B (File Search) is only a fallback.
+
+> **Production:** Prefer Microsoft Entra ID over API keys. Use the managed identity roles above, and give each project's managed identity only what it needs. For a read-only agent, **Search Index Data Reader** is enough. See [Connect a Foundry IQ knowledge base to Foundry Agent Service](https://learn.microsoft.com/azure/foundry/agents/how-to/foundry-iq-connect).
 
 If Foundry IQ isn't available to you, Lab 2 has a **File Search** path that needs no search service.
 

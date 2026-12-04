@@ -75,8 +75,12 @@ Name everything with your alias, for example `asha-woodgrove-docs` and `asha-woo
 1. In the [Foundry portal](https://ai.azure.com), open **your own** project (`<your-alias>-workshop`).
 2. Select **Build** in the top menu, then the **Knowledge** tab.
 3. Select **Connect** (or **Create a knowledge base**). From the list, select the search service that your facilitator named.
-4. For authentication, select **API key**.
-5. Select **Connect**. The search service now appears on the **Knowledge** tab.
+4. If the portal asks for authentication, select **API key**.
+5. If the portal shows **Setting up secure access** instead, wait. It gives your project's managed identity two roles on the search service: **Search Service Contributor** (to set up your knowledge base) and **Search Index Data Contributor** (to build and search it). Each role shows a green check when it's done. This takes about a minute.
+6. Select **Connect** if the button is still there. The search service now appears on the **Knowledge** tab.
+
+> [!NOTE]
+> Giving these roles needs the **Owner** or **User Access Administrator** role on the search service. If a role stays on the spinner or shows an error, tell your facilitator. They can assign the roles to your project's managed identity in the Azure portal (**Search service → Access control (IAM)**), or give you the API key. Then continue with Step 2.
 
 > [!TIP]
 > If the list is empty, the search service is in another subscription or doesn't support agentic retrieval (the Free tier doesn't). Ask your facilitator to check the service tier and region.
@@ -285,7 +289,7 @@ Expected answers:
 
 - **Policies change.** When the policy team updates a document in SharePoint or Blob Storage, the knowledge base re-indexes it. You don't change the agent.
 - **Who can see what?** With SharePoint sources, Foundry IQ can filter results by the user's permissions. A branch officer and a credit risk manager can get different documents.
-- **Keys or identities?** This lab uses an API key. In production, use the project's managed identity with the **Search Index Data Reader** role.
+- **Keys or identities?** The portal sets up the project's managed identity with the **Search Service Contributor** and **Search Index Data Contributor** roles. In production, give an agent that only reads the knowledge base the **Search Index Data Reader** role.
 
 ## Success criteria
 
