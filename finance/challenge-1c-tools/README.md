@@ -30,7 +30,99 @@ The team also wants guidance on connecting Foundry agents to SharePoint and to r
 > [!IMPORTANT]
 > Treat tool descriptions and results from a remote MCP server as untrusted input. They can contain hidden instructions. Allow only the tools you need with `allowed_tools`. Require approval for tools that write data or send data out. Never send customer data to an MCP server that you don't control.
 
-## Step 1: Review the code
+## Choose your path
+
+| Path | Use it when |
+| --- | --- |
+| **A. Run the script** (Steps 1 to 4) | `az login` works and you want to see the code |
+| **B. Build it in the portal** (below) | You can't run `az login`, or you prefer to click. You build the same agent in the Foundry portal and get the same results |
+
+Both paths use the same data, instructions, tasks and checks.
+
+## Path B: Build the agent in the portal
+
+> [!NOTE]
+> Portal labels can change. If a label is different, choose the closest match. Ask your facilitator if you can't find a step.
+
+### B1: Create the agent
+
+1. In the [Foundry portal](https://ai.azure.com), open **your own** project (`<your-alias>-workshop`).
+2. Select **Build → Agents**, then **Create agent**.
+3. Name it `portfolio-analyst-agent` and select the **gpt-5.4** deployment. If you already kept this agent from Path A, open it instead. Saving creates a new version.
+4. In **Instructions**, paste:
+
+    ```text
+    You are a portfolio risk analyst for Woodgrove Finance, a retail lender.
+    - For questions about loan accounts, use the code interpreter and the file account_history.csv.
+      It has one row per account per month. The columns are snapshot_date, account_id, product, days_past_due,
+      emi_bounced (1 if the EMI bounced that month), bureau_score, credit_enquiries_90d and outstanding_inr.
+      Show the numbers you used. Save every chart as a PNG file.
+    - For questions about Microsoft products, use the microsoft_learn MCP tool. Give the link for each fact.
+    - Never send account data to the MCP tool.
+    Be concise.
+    ```
+
+### B2: Add Code Interpreter with the data
+
+1. In **Tools**, select **Add**, then **Code Interpreter**.
+2. Select **Upload files** and select [account_history.csv](./account_history.csv) from this folder.
+3. Wait until the file shows as uploaded, then select **Save**.
+
+### B3: Add the Microsoft Learn MCP server with approval
+
+1. In **Tools**, select **Add**, then **Custom** (or **MCP server** or **Remote MCP**).
+2. Enter these values:
+
+    | Setting | Value |
+    | --- | --- |
+    | **Name** (server label) | `microsoft_learn` |
+    | **Remote MCP server endpoint** | `https://learn.microsoft.com/api/mcp` |
+    | **Authentication** | **None**. The server is public |
+    | **Allowed tools** | Only `microsoft_docs_search` (clear the other tools if the portal lists them) |
+    | **Approval** | **Always require approval** |
+
+3. Select **Connect** (or **Add**), then **Save**. This creates a new agent version.
+
+> [!IMPORTANT]
+> Don't allow every tool and don't turn approval off. A remote MCP server is someone else's code.
+
+### B4: Run Task 1 (Code Interpreter)
+
+In the playground, paste:
+
+> *Analyse account_history.csv for UBL-1003. Plot three panels over the 12 months: bureau score, credit_enquiries_90d and days_past_due. Draw the limits as dashed lines: 3 enquiries and 0 days past due. Then find the first month in which each signal broke its limit: credit_enquiries_90d above 3; EMI bounces in the last 6 snapshots (including this one) above 1; the bureau score more than 40 points below its value 3 snapshots earlier; days_past_due above 0. How many months of warning did the first signal give before days_past_due first went above 0? Save the chart as ubl1003_early_warning.png.*
+
+The agent writes and runs Python. The chart appears in the chat, or as a file to download. Save it. Compare the answer with the table in Step 2.
+
+### B5: Run Task 2 (MCP with approval)
+
+Paste:
+
+> *Search Microsoft Learn: how can a Microsoft Foundry agent search SharePoint documents and respect each user's permissions, and how does a Foundry agent connect to a remote MCP server? Give three short bullet points, each with a link.*
+
+The playground stops and shows an approval card with the tool `microsoft_docs_search` and its arguments. Read the arguments. Check that they contain **no account data**. Select **Approve**. The answer has links to Microsoft Learn.
+
+### B6: Reject a call
+
+Ask the same question again. This time select **Reject** (or **Deny**). The agent must say that it couldn't search. It must not make up links.
+
+### B7: Check the traces
+
+Open **Traces** and find the approval request and the Code Interpreter call. Then ask: *"Which account has no days past due but broke its limits anyway, and in which months?"* The answer is **PL-1005** (see Step 4).
+
+| Symptom | Fix |
+| --- | --- |
+| No **Code Interpreter** in **Tools** | Select **Add** and search for "code". If it's missing, Code Interpreter isn't available in your region. Ask your facilitator |
+| The agent says it can't find `account_history.csv` | The file isn't attached to the Code Interpreter tool. Open the tool, upload the file again and save |
+| No approval card appears | Open the MCP tool and set approval to **Always**. Save and start a new chat |
+| The MCP tool shows an error | Check the endpoint `https://learn.microsoft.com/api/mcp`. Your network may block it. Ask your facilitator |
+| No chart in the answer | Ask: "Save the chart as a PNG file and give me the download link" |
+
+---
+
+## Path A: Run the script
+
+### Step 1: Review the code
 
 Open [tools_agent.py](./tools_agent.py) and find:
 
@@ -40,7 +132,7 @@ Open [tools_agent.py](./tools_agent.py) and find:
 - **`run_with_approvals()`**: shows each `mcp_approval_request` and sends your decision back as an `mcp_approval_response`.
 - **`save_generated_files()`**: downloads the chart that Code Interpreter makes.
 
-## Step 2: Run the agent
+### Step 2: Run the agent
 
 ```bash
 cd finance/challenge-1c-tools
@@ -70,11 +162,11 @@ The credit enquiries gave about **3 months of warning** before the first unpaid 
 
 Read the arguments. Check that they contain **no account data**. Type `y`. The answer has links to Microsoft Learn.
 
-## Step 3: Reject a call
+### Step 3: Reject a call
 
 Run the script again. At the approval prompt, type `n`. The agent must say that it couldn't search. It must not make up links.
 
-## Step 4: See it in the portal
+### Step 4: See it in the portal
 
 Run `python tools_agent.py --keep`. In the [Foundry portal](https://ai.azure.com), open **Build → Agents → portfolio-analyst-agent**:
 
@@ -98,10 +190,10 @@ Delete the agent when you finish, or keep it for the wrap-up demo.
 
 ## Success criteria
 
-- [ ] `output/ubl1003_early_warning.png` shows the three panels and the limit lines
+- [ ] The chart shows the three panels and the limit lines (`output/ubl1003_early_warning.png` in Path A, or the chart in the playground in Path B)
 - [ ] The agent reports that credit enquiries crossed their limit first, about 3 months before the first unpaid EMI
-- [ ] The MCP call runs only after you type `y`, and its arguments contain no account data
-- [ ] When you type `n`, the agent doesn't make up an answer
+- [ ] The MCP call runs only after you approve it, and its arguments contain no account data
+- [ ] When you reject the call, the agent doesn't make up an answer
 
 ## Learn more
 
