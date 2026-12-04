@@ -29,7 +29,14 @@ The [knowledge](./knowledge) folder has three fictional documents:
 | Path | Use it when |
 | --- | --- |
 | **A. Foundry IQ in the portal** (recommended) | Your administrator completed section 4b of [PREREQUISITES.md](../../PREREQUISITES.md) for the finance track |
-| **B. File Search in code** (fallback) | Foundry IQ or the search service isn't available to you |
+| **B. File Search** (fallback) | Foundry IQ or the search service isn't available to you, or Path A fails and you can't fix it in 10 minutes |
+
+Path B has two ways to do the same thing. Choose one:
+
+- **B1. In the portal:** you create the agent `collections-advisor-kb-agent` yourself and upload the three documents.
+- **B2. In code:** one script creates the same agent, tests it and deletes it.
+
+**Stuck in Path A?** Stop at the step that fails and switch to Path B1. You don't need to undo anything in Path A. Both paths end with an agent that answers from the same documents, and the checks in Step 6 and in the success criteria are the same.
 
 ---
 
@@ -182,16 +189,86 @@ Then ask a question that the documents can't answer: *"What interest rate does W
 
 ---
 
-## Path B: File Search in code
+## Path B: File Search (fallback)
 
-This path uploads the same documents to a vector store and gives a new agent the **File Search** tool. It needs only `az login`.
+File Search gives one agent its own copy of the documents in a **vector store**. It needs no search service, only your Foundry project. Use it when the knowledge base doesn't work or isn't available.
+
+The difference from Path A: the documents belong to this one agent. When a document changes, you upload it again. Foundry IQ shares one knowledge base between many agents and re-indexes by itself.
+
+### B1. Create the agent in the portal
+
+You create a **new** agent named `collections-advisor-kb-agent`. You don't change `collections-advisor-agent`.
+
+> [!NOTE]
+> Portal labels can change. If a label is different, choose the closest match. Ask your facilitator if you can't find a step.
+
+**Step 1: Get the documents**
+
+The three files are in the [knowledge](./knowledge) folder of this repository:
+
+- `woodgrove-collections-policy.md`
+- `woodgrove-restructuring-guideline.md`
+- `woodgrove-case-history.md`
+
+Download them to your computer, or use the copy from your cloned repository: `finance/challenge-1b-knowledge/knowledge`.
+
+**Step 2: Create the agent**
+
+1. In the [Foundry portal](https://ai.azure.com), open **your own** project (`<your-alias>-workshop`).
+2. Select **Build → Agents**, then **Create agent**.
+3. Name it `collections-advisor-kb-agent`.
+4. Select the **gpt-5.4** deployment.
+5. In **Instructions**, paste:
+
+    ```text
+    You are a collections advisor for Woodgrove Finance.
+    Before you recommend an action, search the Woodgrove documents with the file search tool.
+    For each account, give:
+    PROCEDURE: the procedure ID from the collections policy (COL-PRC-01 to COL-PRC-05) and what to do
+    URGENCY: IMMEDIATE, WITHIN 7 DAYS or MONITOR, as the policy defines them
+    PAYMENT PLAN: eligible or not eligible under the restructuring guideline, with the reason, the option and the documents
+    APPROVER: who must approve any waiver or payment plan. You never approve anything yourself.
+    SIMILAR CASE: the case ID from the case history, or "none"
+    Cite the source document for each fact. If the documents have no answer, say so. Do not make up facts.
+    ```
+
+**Step 3: Add File Search and upload the documents**
+
+1. In **Tools** (or **Knowledge**), select **Add**, then **File search**.
+2. Select **Upload files** (or **Add files**) and select all three `.md` files. The portal creates a vector store for you. If it asks for a name, use `<your-alias>-woodgrove-files`.
+3. Wait until all three files show as processed (not "in progress"). This takes about a minute.
+4. Select **Save**. This creates version 1 of the agent.
+
+**Step 4: Test the agent**
+
+In the playground, ask:
+
+> *Who approves a waiver of ₹7,500 in bounce charges?*
+
+The answer must say **zonal collections head**, say the agent can't approve it, and show a citation to `woodgrove-collections-policy.md`.
+
+Now go to **Step 6** in Path A and ask the same UBL-1003 and gold loan questions. The checks are the same.
+
+| Symptom | Fix |
+| --- | --- |
+| No **File search** option in **Tools** | Select **Add** and search for "file". If it's still missing, use B2 |
+| The agent answers without citations | Check that the files finished processing. Add "Always use the file search tool" to the instructions and save |
+| The agent doesn't know the documents | The upload didn't finish or failed. Remove the files, upload them again and wait for the processed status |
+| Wrong or missing approver | Check that all three files are in the vector store, not only one |
+
+### B2. Create the agent in code
+
+The same agent, created by a script. It needs only `az login`.
 
 ```bash
 cd finance/challenge-1b-knowledge
 python knowledge_agent.py
 ```
 
-The script creates `collections-advisor-kb-agent`, asks four questions (UBL-1003, PL-1005, the LAP-1002 waiver and the gold loan rate), prints each answer with its sources, then deletes the agent and the vector store. Add `--keep` to keep them.
+The script creates `collections-advisor-kb-agent`, asks four questions (UBL-1003, PL-1005, the LAP-1002 waiver and the gold loan rate), prints each answer with its sources, then deletes the agent and the vector store. Add `--keep` to keep them, so you can test the agent in the portal.
+
+> [!NOTE]
+> The script and B1 use the same agent name. Run only one of them, or delete the agent from B1 first. If you use `--keep`, the agent stays in your project until you delete it in **Build → Agents**.
 
 Expected answers:
 
@@ -212,7 +289,7 @@ Expected answers:
 
 ## Success criteria
 
-- [ ] The knowledge base names the zonal collections head for the ₹7,500 waiver, with a citation
+- [ ] The knowledge base (Path A) or the File Search agent (Path B) names the zonal collections head for the ₹7,500 waiver, with a citation
 - [ ] The advisor names COL-PRC-05, option RS-B, the approver and CASE-2025-118 for UBL-1003
 - [ ] The advisor says "no information" for the gold loan rate
 
