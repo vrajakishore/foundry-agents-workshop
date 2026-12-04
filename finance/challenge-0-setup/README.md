@@ -8,7 +8,7 @@ You completed the setup before the workshop with [PREREQUISITES.md](../../PREREQ
 
 1. Open the [Foundry portal](https://ai.azure.com) and select **your own** project, `<your-alias>-workshop`.
 2. Select **Build → Models**. Check that **gpt-5.4** is deployed. For Challenge 5, also check for **gpt-5.4-mini**. It is optional.
-3. Check that `finance/.env` exists and has your **project endpoint** and **Application Insights connection string**. The endpoint must end with `/api/projects/<your-alias>-workshop`. If the file is missing, create it from the template and use the same values as in your setup:
+3. Check that `finance/.env` exists and has your **project endpoint** and, if enabled, your **Application Insights connection string**. The endpoint must end with `/api/projects/<your-alias>-workshop`. If the file is missing, create it from the template and use the same values as in your setup:
 
     ```bash
     cp finance/.env.template finance/.env
@@ -19,6 +19,9 @@ You completed the setup before the workshop with [PREREQUISITES.md](../../PREREQ
     ```bash
     python finance/smoke_test.py
     ```
+
+> [!NOTE]
+> Application Insights not enabled in your project? Leave `APPLICATIONINSIGHTS_CONNECTION_STRING` empty in `finance/.env`. The smoke test and Challenges 1 to 5 don't need it. Only Challenge 2 uses it, and its portal steps work once you connect Application Insights.
 
 > [!TIP]
 > Already set up `factory/.env`? The finance scripts and the smoke test use it when `finance/.env` doesn't exist, so you can skip step 3's copy.

@@ -35,7 +35,9 @@ if os.getenv("AZURE_EXPERIMENTAL_ENABLE_GENAI_TRACING") != "true":
 
 PROJECT_CONNECTION_STRING = os.getenv("PROJECT_CONNECTION_STRING")
 MODEL_DEPLOYMENT_NAME = os.getenv("MODEL_DEPLOYMENT_NAME", "gpt-5.4")
-APPINSIGHTS_CONN_STRING = os.getenv("APPLICATIONINSIGHTS_CONNECTION_STRING")
+APPINSIGHTS_CONN_STRING = os.getenv("APPLICATIONINSIGHTS_CONNECTION_STRING", "").strip()
+if APPINSIGHTS_CONN_STRING.startswith("<"):  # template placeholder, not a real value
+    APPINSIGHTS_CONN_STRING = ""
 
 
 def setup_tracing():
@@ -46,6 +48,10 @@ def setup_tracing():
     from azure.ai.projects.telemetry import AIProjectInstrumentor
     AIProjectInstrumentor().instrument()
     print("✅ AIProjectInstrumentor configured")
+
+    if not APPINSIGHTS_CONN_STRING:
+        print("⚠️  APPLICATIONINSIGHTS_CONNECTION_STRING is not set. Traces won't be exported.")
+        return
 
     from azure.monitor.opentelemetry import configure_azure_monitor
     configure_azure_monitor(connection_string=APPINSIGHTS_CONN_STRING, enable_live_metrics=True)
