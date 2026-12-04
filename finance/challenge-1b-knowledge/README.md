@@ -44,36 +44,95 @@ Get these values from your facilitator:
 - The storage account name, for example `contosoworkshopkb`
 - The container name: `woodgrove-knowledge`
 
+### How the pieces fit
+
+You create three things. Each one builds on the one before.
+
+| Step | You create | What it is |
+| --- | --- | --- |
+| 1 | **A connection** to the search service | Lets your project use the shared Azure AI Search service |
+| 2 | **A knowledge source** | Points to the blob container, then chunks, embeds and indexes the three documents |
+| 3 | **A knowledge base** | Combines knowledge sources with a model that plans the queries. Agents call this |
+
+Name everything with your alias, for example `asha-woodgrove-docs` and `asha-woodgrove-kb`. All participants share one search service, so a name without your alias can clash with a colleague's.
+
+### Before you start
+
+- [ ] You are in **your own** project and the **New Foundry** toggle is on.
+- [ ] **gpt-5.4** is deployed in your project (**Build → Models**). The knowledge base uses it to plan queries.
+- [ ] You have the search service name, the storage account name and the container name `woodgrove-knowledge` from your facilitator.
+- [ ] If the embedding model step comes up and you have no embedding model, deploy `text-embedding-3-small` first (**Build → Models → Deploy a base model**).
+
 ### Step 1: Connect the search service to your project
 
 1. In the [Foundry portal](https://ai.azure.com), open **your own** project (`<your-alias>-workshop`).
-2. Select **Build**, then **Knowledge**.
-3. Select **Connect** (or **Create a knowledge base**) and choose the search service.
+2. Select **Build** in the top menu, then the **Knowledge** tab.
+3. Select **Connect** (or **Create a knowledge base**). From the list, select the search service that your facilitator named.
 4. For authentication, select **API key**.
+5. Select **Connect**. The search service now appears on the **Knowledge** tab.
+
+> [!TIP]
+> If the list is empty, the search service is in another subscription or doesn't support agentic retrieval (the Free tier doesn't). Ask your facilitator to check the service tier and region.
 
 ### Step 2: Create a knowledge source
 
-1. Select **Add knowledge source**, then **Azure Blob Storage**.
-2. Select the storage account and the `woodgrove-knowledge` container.
-3. Name the knowledge source `<your-alias>-woodgrove-docs`. Use your alias, because all participants share the search service.
-4. If the portal asks for an embedding model, select one in your project. Deploy `text-embedding-3-small` if you have none.
-5. Select **Create**. Wait until the documents are indexed. This takes a few minutes.
+A knowledge source tells Foundry IQ where the documents are. Foundry IQ reads them, splits them into chunks, creates embeddings and builds a search index.
+
+1. On the **Knowledge** tab, select **Add knowledge source**, then **Azure Blob Storage**.
+2. Fill in the form:
+
+    | Setting | Value |
+    | --- | --- |
+    | **Name** | `<your-alias>-woodgrove-docs` |
+    | **Storage account** | The storage account from your facilitator |
+    | **Container** | `woodgrove-knowledge` |
+    | **Folder path** | Leave empty. The three files are at the root of the container |
+    | **Embedding model** | `text-embedding-3-small` (or the embedding model in your project) |
+    | **Chat completion model** (if asked) | `gpt-5.4`. It is used to read the documents during indexing |
+    | **Authentication** | **API key** or the option that your facilitator recommends |
+
+3. Select **Create**.
+4. Wait for the knowledge source status to show that indexing finished. This takes about 3 to 10 minutes for three small files.
+
+> [!NOTE]
+> The knowledge source creates its own index, data source, skillset and indexer in the search service. You don't need to create them.
 
 ### Step 3: Create a knowledge base
 
-1. Select **Create knowledge base** and name it `<your-alias>-woodgrove-kb`.
-2. Add the knowledge source from Step 2.
-3. If you can select a model for query planning, select **gpt-5.4**.
-4. In the retrieval instructions, enter: *"Prefer the collections policy for procedures and approvals. Prefer the restructuring guideline for payment plans. Use the case history for similar cases."*
-5. Select **Create**.
+A knowledge base is what your agent calls. It uses a model to break a question into sub-questions, searches your knowledge sources, reranks the results and returns passages with sources.
+
+1. On the **Knowledge** tab, select **Create knowledge base**.
+2. Fill in the form:
+
+    | Setting | Value |
+    | --- | --- |
+    | **Name** | `<your-alias>-woodgrove-kb` |
+    | **Knowledge sources** | Add `<your-alias>-woodgrove-docs` |
+    | **Model for query planning** | **gpt-5.4** |
+    | **Retrieval reasoning effort** | **Low** or **Medium**. **Minimal** skips the model, so it can't plan queries or combine documents |
+    | **Output mode** | **Extractive data**, so the agent gets the passages with their sources. **Answer synthesis** returns a finished answer, and the agent writes its own answer anyway |
+    | **Retrieval instructions** | See below |
+
+3. In **Retrieval instructions**, enter:
+
+    ```text
+    Prefer the collections policy for procedures and approvals. Prefer the restructuring guideline for payment plans. Use the case history for similar cases.
+    ```
+
+4. Select **Create**. The knowledge base appears on the **Knowledge** tab.
+
+> [!NOTE]
+> The portal might offer only some of these settings. Use the defaults for any setting that isn't listed here.
 
 ### Step 4: Test the knowledge base
 
-In the test pane, ask:
+Open `<your-alias>-woodgrove-kb` and use the test pane. Ask:
 
 > *Who approves a waiver of ₹7,500 in bounce charges?*
 
 The answer must say **zonal collections head** and cite `woodgrove-collections-policy.md`.
+
+If the test fails, see [Troubleshooting](#troubleshooting-the-knowledge-base).
 
 ### Step 5: Connect the knowledge base to your agent
 
@@ -107,6 +166,19 @@ Compare the answer with Challenge 1. Check that the new answer:
 - shows citations
 
 Then ask a question that the documents can't answer: *"What interest rate does Woodgrove charge on gold loans?"* The agent must say that it has no information.
+
+### Troubleshooting the knowledge base
+
+| Symptom | Likely cause and fix |
+| --- | --- |
+| The search service isn't in the list in Step 1 | The service is in another subscription, or its tier doesn't support agentic retrieval. Ask your facilitator for the service name, endpoint and API key |
+| Knowledge source stays on **Indexing** for more than 15 minutes | Open the search service in the Azure portal, then **Indexers**, and check the last run for errors. Check that the container has the three `.md` files and that the key or role can read the storage account |
+| Embedding model error | Deploy `text-embedding-3-small` in your project (**Build → Models**) and select it again |
+| Knowledge base creation fails on the model | The search service can't call **gpt-5.4**. Use an API key for the model connection if the portal offers it, or ask your facilitator to give the search service's managed identity the **Cognitive Services User** role on the Foundry resource |
+| The test pane says there are no results | Indexing isn't finished or a source is missing. Check the knowledge source status. Check that the knowledge base lists `<your-alias>-woodgrove-docs` |
+| The answer has no citations | Set the output mode to **Extractive data** and the reasoning effort to **Low** or **Medium** |
+| The name is already taken | Another participant used the same name. Add your full alias to the name |
+| You see a colleague's knowledge sources | The search service is shared. Use only the names that start with your alias |
 
 ---
 
